@@ -566,7 +566,7 @@ killer(n,o,r){const ord=shuffle([...Array(n).keys()],r),tgt=[],ks=shuffle(W.kill
 whoami(n,o,r){const ch=sample(W.chars,n,r);
  return{cards:[...Array(n).keys()].map(i=>({k:'Твой персонаж скрыт',big:'Кто я?',lines:ch.map((c,j)=>j===i?null:`<b>@${j}:</b> ${esc(c)}`).filter(Boolean),html:1})),host:ch}}
 };
-const OPTS={winkkiller:[{k:'two',t:'Два киллера (для 16+ игроков)',b:true,def:n=>0}],spy:[{k:'spy',def:n=>n>=10?2:1},{k:'mode'},{k:'hint'},{k:'c0'},{k:'c1'},{k:'c2'},{k:'diff'}],under:[{k:'und',def:n=>n>=9?2:1},{k:'wh',def:n=>n>=6?1:0},{k:'mode'},{k:'c0'},{k:'c1'},{k:'c2'},{k:'diff'}]};
+const OPTS={winkkiller:[{k:'two',l:'Два киллера (для 16+ игроков)',b:true,def:n=>0}],spy:[{k:'spy',def:n=>n>=10?2:1},{k:'mode'},{k:'hint'},{k:'c0'},{k:'c1'},{k:'c2'},{k:'diff'}],under:[{k:'und',def:n=>n>=9?2:1},{k:'wh',def:n=>n>=6?1:0},{k:'mode'},{k:'c0'},{k:'c1'},{k:'c2'},{k:'diff'}]};
 const optsOf=id=>byId[id].opts||OPTS[id]||[];
 
 /* ---------- room codes ---------- */
