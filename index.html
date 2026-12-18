@@ -256,6 +256,7 @@ rules:['Перед игрой выберите режим, категории с
 rules:['Перед игрой выберите режим, категории и сложность: чем сложнее, тем больше похожи слова.','Мирные получают одно слово, тайные агенты — похожее (например, кофе и чай). Никто не знает, кто он.','По кругу каждый говорит одно слово-ассоциацию к своему слову.','После круга голосуют и выбывает один игрок. Ведущий называет, кем он был.','Если выбыл Мистер Уайт, он может назвать слово мирных. Угадал — он побеждает.','Мирные побеждают, когда выбыли все агенты и Уайт. Агенты — если дошли до финала двое на двое.']},
 {id:'empire',t:'Империя',min:6,max:25,time:'20–40 мин',cat:['big'],tool:'empire',d:'Каждый тайно загадывает любое слово, а потом все по очереди угадывают, кто что загадал, и строят империи.',
 rules:['Выберите тему или играйте с любыми словами: предмет, человек, город, фильм — что угодно.','Телефон идёт по кругу: каждый тайно вводит своё слово и передаёт телефон дальше. Ведущий дважды зачитывает весь список вперемешку.','Первый игрок спрашивает любого: «Ты загадал слово „арбуз“?» Угадал — тот вступает в его империю, и он спрашивает снова.','Не угадал — ход переходит к тому, кого спрашивали. Члены империи помогают своему императору.','Побеждает тот, кто собрал всех в одну империю.']},
+{id:'winkkiller',t:'Киллер — подмигивание',min:6,max:25,time:'5–15 мин',cat:['big','mid'],tool:'roles',optionalPhone:true,d:'Тайный киллер подмигивает игрокам. Успейте разоблачить его!',rules:['Сядьте так, чтобы все видели лица друг друга. Случайно и тайно выберите одного киллера (через телефон или любым другим способом).','Киллер незаметно подмигивает выбранному игроку.','Жертва мысленно считает до пяти, затем скрещивает руки на груди и выбывает.','Выбывшие молчат и не выдают киллера.','Игрок может назвать подозреваемого. Если ошибся, сам выбывает.','Мирные побеждают, если разоблачат киллера. Киллер побеждает, если остаётся с одним мирным игроком.']},
 {id:'killer',t:'Киллер',min:6,max:40,time:'весь вечер',cat:['big'],tool:'roles',d:'Фоновая игра на весь праздник: у каждого есть тайная жертва и способ её «устранить».',
 rules:['Каждый получает карточку: номер своей жертвы и задание — что нужно заставить жертву сделать.','Игра идёт фоном весь вечер. Если жертва выполнила задание, тихо скажи ей: «Ты убит».','Убитый отдаёт свою карточку киллеру. Теперь его жертва и задание переходят к киллеру.','Если подозреваешь, кто твой киллер, можешь назвать его ведущему. Угадал — киллер выбывает.','Побеждает последний оставшийся или тот, у кого больше всех убийств к концу вечера.']},
 {id:'hat',t:'Шляпа',min:4,max:12,time:'30–60 мин',cat:['mid','big'],tool:'words',deck:'croc',d:'Объясняй слова своему партнёру словами, но без однокоренных. Как Крокодил, только говорить можно.',
@@ -542,6 +543,7 @@ const ALLC=[...CATS,...COLS];
 /* ---------- role generators ---------- */
 const sample=(arr,k,r)=>shuffle(arr,r).slice(0,k);
 const GEN={
+winkkiller(n,o,r){const count=n>15&&o.two?2:1;const chosen=new Set(shuffle([...Array(n).keys()],r).slice(0,count));return {cards:Array.from({length:n},(_,i)=>chosen.has(i)?{k:'Тайная роль',big:'Киллер',lines:['Незаметно подмигивай игрокам. Не раскрывай роль.']}:{k:'Тайная роль',big:'Мирный игрок',lines:['Вычисли киллера. Если тебе подмигнули, считай до пяти и скрести руки.']}),host:Array.from({length:n},(_,i)=>chosen.has(i)?'Киллер':'Мирный игрок')}},
 mafia(n,o,r){const m=Math.min(o.maf,n-1);let roles=[];for(let i=0;i<m;i++)roles.push('Мафия');
  if(o.doc)roles.push('Доктор');if(o.com)roles.push('Комиссар');if(o.bea)roles.push('Красотка');while(roles.length<n)roles.push('Мирный житель');roles=shuffle(roles.slice(0,n),r);
  const hint={'Мафия':'Ночью вместе с мафией выбираешь жертву.','Доктор':'Каждую ночь лечишь одного игрока.','Комиссар':'Каждую ночь проверяешь одного игрока.','Красотка':'Ночью выбираешь игрока: его не убьют, но днём он молчит и не голосует.','Мирный житель':'Днём найди и изгони мафию.'};
@@ -564,11 +566,11 @@ killer(n,o,r){const ord=shuffle([...Array(n).keys()],r),tgt=[],ks=shuffle(W.kill
 whoami(n,o,r){const ch=sample(W.chars,n,r);
  return{cards:[...Array(n).keys()].map(i=>({k:'Твой персонаж скрыт',big:'Кто я?',lines:ch.map((c,j)=>j===i?null:`<b>@${j}:</b> ${esc(c)}`).filter(Boolean),html:1})),host:ch}}
 };
-const OPTS={spy:[{k:'spy',def:n=>n>=10?2:1},{k:'mode'},{k:'hint'},{k:'c0'},{k:'c1'},{k:'c2'},{k:'diff'}],under:[{k:'und',def:n=>n>=9?2:1},{k:'wh',def:n=>n>=6?1:0},{k:'mode'},{k:'c0'},{k:'c1'},{k:'c2'},{k:'diff'}]};
+const OPTS={winkkiller:[{k:'two',t:'Два киллера (для 16+ игроков)',def:n=>0}],spy:[{k:'spy',def:n=>n>=10?2:1},{k:'mode'},{k:'hint'},{k:'c0'},{k:'c1'},{k:'c2'},{k:'diff'}],under:[{k:'und',def:n=>n>=9?2:1},{k:'wh',def:n=>n>=6?1:0},{k:'mode'},{k:'c0'},{k:'c1'},{k:'c2'},{k:'diff'}]};
 const optsOf=id=>byId[id].opts||OPTS[id]||[];
 
 /* ---------- room codes ---------- */
-const ROLEG=['mafia','spy','under','bunker','killer','whoami'];
+const ROLEG=['mafia','spy','under','bunker','killer','whoami','winkkiller'];
 const AL='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 function enc(gi,n,ov,seed){const d=[[gi,16],[n,64],...[0,1,2,3,4,5,6].map(i=>[ov[i]||0,8]),[seed,4096]];let v=0;for(const[x,rad]of d)v=v*rad+x;let s='';for(let i=0;i<9;i++){s=AL[v%32]+s;v=Math.floor(v/32)}let c=0;[...s].forEach((ch,i)=>c+=AL.indexOf(ch)*(i+3));s+=AL[c%32];return s.slice(0,5)+'-'+s.slice(5)}
 function dec(str){let s=str.toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1').replace(/U/g,'V');if(s.length!==10)return null;let c=0;[...s.slice(0,9)].forEach((ch,i)=>c+=AL.indexOf(ch)*(i+3));if(AL[c%32]!==s[9])return null;let v=0;for(const ch of s.slice(0,9)){const k=AL.indexOf(ch);if(k<0)return null;v=v*32+k}
@@ -597,7 +599,7 @@ function saveCollections(){try{localStorage.setItem('gt-collections',JSON.string
 const events={'День рождения':['bday','croc','empire','sync2','five2','startup2'],'8 Марта':['sync2','major2','startup2','story2','five2'],'Новый год':['ny'],'Наурыз':['aksuiek','croc','five2','story2'],'День учителя':['teach','court2','startup2'],'Классный час':['count20','silentline','tower2','leader2','sync2'],'Тимбилдинг':['count20','silentline','tower2','rhythm2','startup2'],'Пикник':['out']};
 const eventFit=(g,e)=>!e||events[e]?.some(x=>g.id===x||g.cat.includes(x));
 const moodOf=g=>[...(g.cat.some(x=>['in','out','relay'].includes(x))?['Активные']:[]),...(['mafia','spy','under','bunker','mystery2','contact','court2'].includes(g.id)?['Интеллектуальные']:[]),...(['count20','silentline','tower2','rhythm2','knot','sticks','startup2','sync2'].includes(g.id)?['На сплочение']:[]),...(!g.cat.includes('relay')?['Весёлые']:[])];
-const needOf=g=>[...(g.need?[g.need]:[]),...(g.tool?['Телефон']:[])];
+const needOf=g=>[...(g.need?[g.need]:[]),...(g.tool&&!g.optionalPhone?['Телефон']:[])];
 function vHome(){
  const f=F2;const sel=(id,items,val)=>`<select id="${id}">${items.map(([v,t])=>`<option value="${esc(v)}" ${String(v)===String(val)?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
  app.innerHTML=`<div class="wrap page"><h1>Во что поиграем?</h1><p class="lead">Найдите игру для своей компании за несколько секунд.</p><div class="nav2">${[['all','Все игры'],['events','Подборки'],['fav','Любимые'],['mine','Мои коллекции']].map(([k,t])=>`<button class="cat" data-tab="${k}" aria-pressed="${f.tab===k}">${t}</button>`).join('')}</div><div class="box filters2"><input id="fq" placeholder="Поиск по названию, правилам, реквизиту" value="${esc(f.q)}"><div class="quick2 quickpairs">${[['large','👥 Больше 10 человек'],['small','👤 Меньше 5 человек'],['table','🪑 За столом'],['active','🏃 Размяться'],['none','🙌 Без реквизита'],['phone','📱 С телефоном']].map(([k,t])=>`<button class="cat" data-quick="${k}" aria-pressed="${[f.group,f.activity,f.prop].includes(k)}">${t}</button>`).join('')}</div><button class="btn alt" id="togglefilters" aria-expanded="${f.expanded}" aria-controls="advanced2">⚙ Дополнительные фильтры ${f.expanded?'▴':'▾'}</button><div id="advanced2" ${f.expanded?'':'hidden'}><div class="filtergrid"><label>Участников (0 — любое число)<input id="fn" type="number" min="0" max="100" value="${f.n}"></label><label>Время${sel('ftime',[['','Любое'],...[5,10,15,20,30,60,90].map(x=>[x,'До '+x+' мин'])],f.time)}</label><label>Настроение${sel('fmood',[['','Любое'],...['Весёлые','Активные','Интеллектуальные','На сплочение'].map(x=>[x,x])],f.mood)}</label><label>Место${sel('fplace',[['','Любое'],['class','Кабинет / спокойные'],['hall','Просторный зал'],['out','Улица']],f.place)}</label><label>Реквизит${sel('fprop',[['','Любой'],['none','Без реквизита'],['phone','Телефон'],...PROPS.map(([k,t])=>[k,t])],f.prop)}</label><label>Событие${sel('fevent',[['','Любое'],...Object.keys(events).map(x=>[x,x])],f.event)}</label><label class="chk"><input type="checkbox" id="sort2" ${f.sort?'checked':''}>По оценке</label></div></div><div class="row"><button class="btn" id="random2">🎲 Удиви меня</button><button class="btn alt" id="reset2">Сбросить фильтры</button></div></div><div id="extra2"></div><div id="results2"></div></div>`;
@@ -614,7 +616,7 @@ function bindSteppers(root,lims,cb){root.querySelectorAll('[data-s]').forEach(b=
 function vGame(id){
  const g=byId[id];if(!g)return vHome();
  let tool='';
- if(['mafia','spy','under','bunker','killer'].includes(id))tool=setupRoles(g);
+ if(['mafia','spy','under','bunker','killer','winkkiller'].includes(id))tool=setupRoles(g);
  else if(g.tool==='words')tool=setupWords(g);
  else if(id==='whoami')tool=setupWords(g,1)+setupRoles(g,1);
  else if(id==='empire')tool=setupEmpire();
